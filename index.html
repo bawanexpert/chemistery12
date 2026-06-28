@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تاقیکردنەوەی کیمیا</title>
+    <style>
+        :root {
+            --primary-color: #1e293b;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 20px;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        .quiz-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .score-box {
+            background: #eff6ff;
+            color: var(--accent-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 2%;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: right;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+            outline: none;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.correct {
+            background-color: #d1fae5 !important;
+            border-color: var(--success-color) !important;
+            color: #065f46 !important;
+            font-weight: bold;
+        }
+
+        .option-btn.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: var(--error-color) !important;
+            color: #991b1b !important;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .feedback-text {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.05rem;
+            min-height: 24px;
+        }
+
+        .footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover {
+            background: #334155;
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 30px 10px;
+            display: none;
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .final-score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .percentage {
+            font-size: 1.3rem;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        sub, sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sub { bottom: -0.25em; }
+        sup { top: -0.5em; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="quiz-game">
+            <div class="header">
+                <div class="quiz-title" id="question-counter">پرسیاری ١ لە ٥٠</div>
+                <div class="score-box">نمرە: <span id="live-score">0</span></div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+
+            <div class="question-box" id="question-text">
+                لێرە پرسیارەکە دادەنرێت...
+            </div>
+
+            <div class="options-list" id="options-container"></div>
+
+            <div class="feedback-text" id="feedback"></div>
+
+            <div class="footer">
+                <button class="next-btn" id="next-button" onclick="nextQuestion()">پرسیاری داهاتوو ←</button>
+            </div>
+        </div>
+
+        <div id="quiz-results" class="results-screen">
+            <div class="results-title">📊 ئەنجامی کۆتایی تاقیکردنەوەکە</div>
+            <div class="final-score" id="result-score">0 / 50</div>
+            <div class="percentage" id="result-percentage">ڕێژەی ڕاستی: 0%</div>
+            <button class="restart-btn" onclick="restartQuiz()">دووبارە تاقیکردنەوە</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "١. کام جووت لەم جووتە گیراوانە بە تێکەڵکردنیان نیشتوو پێکدێت؟", options: ["A - AgNO<sub>3</sub>, NH<sub>4</sub>Cl", "B - KCl, Fe(NO<sub>3</sub>)<sub>3</sub>", "C - KCl, Na<sub>2</sub>SO<sub>4</sub>", "D - NH<sub>4</sub>Cl, NaOH"], correct: 0 },
+            { q: "٢. ئاوە گیراوەی فلۆریدی هایدرۆجین گەیەنەرێکی لاوازی تەزووی کارەباییە چونکە:", options: ["A - بەشە ئایۆنین دەکات", "B - بەندی نێوان هایدرۆجین و فلۆر بەهێزە", "C - بەندی نێوان هایدرۆجین و فلۆر لاوازە", "D - (A و B) هەردووکیان ڕاستن"], correct: 0 },
+            { q: "٣. چەند مۆل نایتراتی زیو پێویستە بۆ توانەوەی 0.15 mol لە کلۆریدی زینك لە ئاودا؟", options: ["A - 0.30", "B - 0.15", "C - 0.45", "D - 2.0"], correct: 0 },
+            { q: "٤. مۆلالیتی جێگیرەی پلەی کوڵان (K<sub>b</sub>) دەمێنێتەوە لەسەر:", options: ["A - سروشتی تواوە", "B - ژمارەی مۆلی توێنەر", "C - سروشتی توێنەر", "D - خەستی تواوە"], correct: 2 },
+            { q: "٥. کام لەم گیراوانە بە هەمان خەستی بەرزترین پلەی کوڵانی هەیە؟", options: ["A - AlCl<sub>3</sub>", "B - NaNO<sub>3</sub>", "C - C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>", "D - CaCl<sub>2</sub>"], correct: 0 },
+            { q: "٦. لە کاتی بەراوردکردنی پلەی بەستنی پێشبینیکراو و کردەیی ئاوە گیراوەی MgCl<sub>2</sub> بە خەستی 1.0 m، کام لەمانە ڕاستە ئەگەر پلەی بەستنی کردەیی گیراوەکە بکاتە -4.78°C و (K<sub>f</sub> H<sub>2</sub>O = -1.86°C/m)؟", options: ["A - پلەی بەستنی پێشبینیکراو یەکسانە بە پلەی بەستنی کردەیی", "B - پلەی بەستنی پێشبینیکراو نزمترە لە پلەی بەستنی کردەیی", "C - پلەی بەستنی پێشبینیکراو بەرزترە لە پلەی بەستنی کردەیی", "D - هیچکام"], correct: 1 },
+            { q: "٧. ئەنزیمی ناو ترشەڵۆکی گەدەی مرۆڤ دەری دەدات:", options: ["A - هاوسەنگییەکی بەهێزە", "B - وەک ئەمفۆتێری ڕەفتار دەکات", "C - هاوسەنگییەکی لاوازە", "D - ئارەزوویەکی لاوازی هەیە بۆ ڕاکێشانی پڕۆتۆن"], correct: 1 },
+            { q: "٨. کاتێک گەردی ئەمۆنیا لەگەڵ ئایۆنی هایدرۆجین (پڕۆتۆن) کارلێک دەکات:", options: ["A - گەردی ئەمۆنیا پێشوازی جووتێک ئەلەکترۆن دەکات", "B - ئەمۆنیا وەکو ترشی ئەرینیۆس ڕەفتار دەکات", "C - پڕۆتۆن وەکو ترشی لویس ڕەفتار دەکات", "D - (C و A) هەردووکیان ڕاستن"], correct: 2 },
+            { q: "٩. خوێی گۆگرداتی کالسیۆم بەرهەم دێت لە کارلێکی:", options: ["A - Ca و H<sub>2</sub>SO<sub>4</sub>", "B - Ca(OH)<sub>2</sub> و H<sub>2</sub>SO<sub>4</sub>", "C - (A و B) هەردووکیان ڕاستن", "D - هیچکام"], correct: 2 },
+            { q: "١٠. کام لەمانە دەبێتە دیارخەری ترشی ئەرینیۆس نیشان دەدات؟", options: ["A - کلۆریدی هایدرۆجینی تواوە لە ئاودا", "B - غازی کلۆریدی هایدرۆجینی خاوێن", "C - کلۆریدی هایدرۆجینی تواوە لە توێنەری بێجگە لە ئاو", "D - هەموویان"], correct: 0 },
+            { q: "١١. لەم کارلێکەدا: 2Al(s) + 6H<sub>3</sub>O<sup>+</sup>(aq) → 2Al<sup>3+</sup>(aq) + 6H<sub>2</sub>O(l) + 3H<sub>2</sub>(g) کام لەمانە هاوکێشەی یەکجارییە؟", options: ["A - 2H<sub>2</sub>O(l) → H<sub>3</sub>O<sup>+</sup>(aq) + OH<sup>-</sup>(aq)", "B - 2Al(s) + 6H<sub>3</sub>O<sup>+</sup>(aq) → 2Al<sup>3+</sup>(aq) + 9H<sub>2</sub>(g)", "C - 2Al(s) + 6H<sub>3</sub>O<sup>+</sup>(aq) → 2Al<sup>3+</sup>(aq) + 6H<sub>2</sub>O(l) + 3H<sub>2</sub>(g)", "D - هیچکام"], correct: 2 },
+            { q: "١٢. لە کارلێکی ئایۆنەکانی NO<sub>2</sub><sup>-</sup> لەگەڵ ئاو، کام لەمانە هاوەڵ جووتە؟", options: ["A - H<sub>2</sub>O , H<sub>3</sub>O<sup>+</sup>", "B - HNO<sub>2</sub> , NO<sub>2</sub><sup>-</sup>", "C - H<sub>2</sub>O , OH<sup>-</sup>", "D - (B و C) هەردووکیان ڕاستن"], correct: 3 },
+            { q: "١٣. لە هەنگاوی دووەمی ئایۆنینی ترشی فۆسفۆریك لە ئاودا ئایۆنی ...... پەیدا دەبێت.", options: ["A - H<sub>2</sub>PO<sub>4</sub><sup>-</sup>", "B - H<sub>3</sub>O<sup>+</sup> , HPO<sub>4</sub><sup>2-</sup>", "C - H<sub>3</sub>O<sup>+</sup> , PO<sub>4</sub><sup>3-</sup>", "D - هەموویان"], correct: 1 },
+            { q: "١٤. لە کردەی سەنگاندنی ترش و تفتدا دەستنیشانی خاڵی هاوسەنگی دەکرێت بە هۆی:", options: ["A - ناسەرەوەی گونجاو", "B - پێوەری pH", "C - بڕواپێکراوی گونجاو", "D - (A و B) هەردووکیان ڕاستن"], correct: 3 },
+            { q: "١٥. هاوکێشەی هاوسەنگی لە ئاوە گیراوەیەکدا لە 25°C دا بریتییە لە: 2H<sub>2</sub>O(l) + وزە ⇌ H<sub>3</sub>O<sup>+</sup>(aq) + OH<sup>-</sup>(aq). بە نزمبوونەوەی پلەی گەرمی، کام لەمانە هەڵەیە؟", options: ["A - بەهای pH زۆر دەبێت", "B - بەهای pOH کەم دەکات", "C - بەهای K<sub>w</sub> کەم دەکات", "D - هیچکام"], correct: 1 },
+            { q: "١٦. گەرمکردنی 15 ml لە گیراوەی H<sub>2</sub>SO<sub>4</sub> بە خەستی 0.025 M پێویستە بۆ هاوکێشەکردنی 10 ml لە گیراوەی KOH، مۆلاریتی تفتەکە چەندە؟", options: ["A - 0.0075", "B - 0.075", "C - 0.0125", "D - 0.025"], correct: 1 },
+            { q: "١٧. ئەگەر [H<sub>3</sub>O<sup>+</sup>] لە ئاوە گیراوەیەکی Ca(OH)<sub>2</sub> دا یەکسان بێت بە 1.0 × 10<sup>-10</sup> M، ئەوا خەستی مۆلاری Ca(OH)<sub>2</sub> چەندە؟", options: ["A - 1.0 × 10['-]<sup>4</sup>", "B - 5.0 × 10<sup>-5</sup>", "C - 1.0 × 10<sup>-10</sup>", "D - 2.0 × 10<sup>-4</sup>"], correct: 1 },
+            { q: "١٨. ترشێتی کام لەم ئاوە گیراوانە لە 25°C دا زۆرترینە؟", options: ["A - pH=12", "B - [OH<sup>-</sup>]=1.0 × 10<sup>-14</sup> M", "C - [H<sub>3</sub>O<sup>+</sup>]=1.0 × 10<sup>-2</sup> M", "D - pOH=13"], correct: 1 },
+            { q: "١٩. لە تاقیکردنەوەیەکی سەنگاندندا و بە بەکارهێنانی ئاوە ڕەوتی فینۆڵفساڵین (pH = 8.0 - 10.0)، 0.5 mol لە کام لەم ترشانەی خوارەوە لەگەڵ 0.5 mol لە NaOH هاوکێش دەکات؟", options: ["A - H<sub>3</sub>PO<sub>4</sub>", "B - HF", "C - HCl", "D - (A و B) هەردووکیان ڕاستن"], correct: 2 },
+            { q: "٢٠. لەم کارلێکەدا: 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(l) + 571.6 kJ، کام لەمانە ڕاستە؟", options: ["A - ΔH = -285.8 kJ/mol", "B - ΔH ی ناو", "C - ΔH° = +571.6 kJ ی کارلێکی پێچەوانە", "D - (A و C) هەردووکیان ڕاستن"], correct: 3 },
+            { q: "٢١. 55 g لە کام لەم توخمانە 3.562 kJ لە وزە دەمژێت ئەگەر گەرمکرا لە 22.4°C بۆ 94.6°C؟ (گەرمی جۆری: Au=0.129, Fe=0.449, Al=0.897, Ca=0.647)", options: ["A - Au", "B - Fe", "C - Al", "D - Ca"], correct: 2 },
+            { q: "٢٢. کام لەم بارودۆخانەی خوارەوە دەبێتە هۆی کارلێکی خۆڕسک؟", options: ["A - ΔS < 0 , ΔH < 0", "B - ΔS < 0 , ΔH > 0", "C - ΔS > 0 , ΔH < 0", "D - ΔS > 0 , ΔH > 0"], correct: 2 },
+            { q: "٢٣. لە کارلێکێکدا، ΔG° = 142.0 kJ/mol و ΔH° = 206.1 kJ/mol، کام لەمانە ڕاستە لە پلەی گەرمی ژووردا؟", options: ["A - ئینترۆپی کارلێککردووەکان زیاترە", "B - ئینترۆپی بەرهەمهاتووەکان زیاترە", "C - ئینترۆپی کارلێککردووەکان و بەرهەمهاتووەکان یەکسانن", "D - هیچکام"], correct: 1 },
+            { q: "٢٤. لەم گەرمییە کارلێکانەدا A+B → C+D کە تێیدا ΔH > 0 ، کام لەمانە ڕاستە؟", options: ["A - بەرهەمهاتووەکان جێگیرترن", "B - کارلێککردووەکان جێگیرترن", "C - کارلێکەکە گەرمی دەرە", "D - هیچکام"], correct: 1 },
+            { q: "٢٥. لە کاتی گەرمکردنی پارچەیەکی ئاسن تا 100.0°C و هەڵدانی بۆ ناو ئاوێکی سارد، بڕی 22.5 J وزە دەگوێزرێتەوە، بەڵام بۆ گرامێکی زیو بڕی 11.8 J دەگوێزرێتەوە. ئەم جیاوازییە بەندە لەسەر:", options: ["A - بارستەی ماددە", "B - گۆڕانی پلەی گەرمی", "C - سروشتی ماددە", "D - هەموویان"], correct: 2 },
+            { q: "٢٦. لەم کارلێکەدا: 2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>، بە بەکارهێنانی هاندەر ئەم ڕێڕەوە پێشنیارکراوە هەیە:<br>1. H<sub>2</sub>O<sub>2</sub> + I<sup>-</sup> → H<sub>2</sub>O + IO<sup>-</sup><br>2. H<sub>2</sub>O<sub>2</sub> + IO<sup>-</sup> → H<sub>2</sub>O + O<sub>2</sub> + I<sup>-</sup><br>کام لەمانە ئاوێتەی نێوانییە (Intermediate)؟", options: ["A - I<sup>-</sup>", "B - H<sub>2</sub>O", "C - IO<sup>-</sup>", "D - (A و C) هەردووکیان ڕاستن"], correct: 2 },
+            { q: "٢٧. نیشاندەری کارلێکەکە: A + B → 2C، بە ڕێبازی یەک هەنگاو ڕوودەدات. بەهای جێگیری خێرایی کارلێکی پێچەوانە کاتێک چەندە لەو کاتەی [C]=0.015 M و خێرایی یەکسانە بە 1.1 × 10<sup>-3</sup> M/s؟", options: ["A - 4.9 M<sup>-1</sup>s<sup>-1</sup>", "B - 4.9 s<sup>-1</sup>", "C - 0.2 M<sup>-1</sup>s<sup>-1</sup>", "D - 0.2 s<sup>-1</sup>"], correct: 0 },
+            { q: "٢٨. بینرا یاسای خێرایی کارلێکێک بریتییە لە: R = k[X]<sup>2</sup>[Y][Z]<sup>0</sup>، خێرایی کارلێکەکە چەند زیاد دەکات ئەگەر [Y] بکرێتە سێ ئەوەندە؟", options: ["A - 3", "B - 6", "C - 27", "D - 9"], correct: 0 },
+            { q: "٢٩. دوای بەکارهێنانی هاندەر، بەهای وزەی چالاککردن (E<sub>a</sub>):", options: ["A - دەگاتە 100 kJ/mol", "B - زیاترە لە 100 kJ/mol", "C - کەمترە لە 100 kJ/mol", "D - ناتوانرێت دەستنیشان بکرێت"], correct: 2 },
+            { q: "٣٠. گۆڕانی پلەی گەرمی کاردەکاتە سەر خێرایی کارلێک چونکە کاردەکاتە سەر:", options: ["A - وزەی ئاڵۆزی چالاککراو", "B - گەرمی کارلێک", "C - ژمارەی پێکدادانە کاریگەرەکانی کاراکان", "D - ڕەوشتی کارلێککردووەکان"], correct: 2 },
+            { q: "٣١. هەموو ئەو هۆکارانەی خوارەوە لەسەر خێرایی کارلێکی نێوان غازی هایدرۆجین و غازی کلۆر کاریگەرن جگە لە:", options: ["A - ڕووبەری ڕووی کارلێک", "B - پلەی گەرمی", "C - بوونی هاندەر", "D - خەستی"], correct: 0 },
+            { q: "٣٢. ئەگەر بڕێکی کەم لە HCl بکرێتە گیراوەیەک کە پێکهاتووە لە KNO<sub>2</sub> و HNO<sub>2</sub>، کام لەمانە کەم دەکات？", options: ["A - pH", "B - ئایۆنینی HNO<sub>2</sub>", "C - [OH<sup>-</sup>]", "D - هەموویان"], correct: 3 },
+            { q: "٣٣. کام لەم کارلێکانە، کارلێکی شێوەبوونی ئاوی تێدانییە؟", options: ["A - H<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O ⇌ HCO<sub>3</sub><sup>-</sup> + H<sub>3</sub>O<sup>+</sup>", "B - CH<sub>3</sub>NH<sub>2</sub> + H<sub>2</sub>O ⇌ CH<sub>3</sub>NH<sub>3</sub><sup>+</sup> + OH<sup>-</sup>", "C - NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup>", "D - هەموویان"], correct: 3 },
+            { q: "٣٤. لە گیراوەی ئاوی KCN دا، ئاو کارلێک دەکات لەگەڵ:", options: ["A - K<sup>+</sup> و تفتێکی بەهێز بەرهەم دێت", "B - K<sup>+</sup> و تفتێکی لاواز بەرهەم دێت", "C - CN<sup>-</sup> و ترشێکی بەهێز بەرهەم دێت", "D - CN<sup>-</sup> و ترشێکی لاواز بەرهەم دێت"], correct: 3 },
+            { q: "٣٥. لەم کارلێکەدا: 2HI(g) ⇌ H<sub>2</sub>(g) + I<sub>2</sub>(g)، ئەگەر [H<sub>2</sub>]=1.83×10<sup>-3</sup> M و [I<sub>2</sub>]=3.13×10<sup>-3</sup> M و [HI]=1.77×10<sup>-2</sup> M، کام ڕاستە؟", options: ["A - بڕێکی کەم لە کارلێککردووەکان گۆڕاوە بۆ بەرهەمهاتوو", "B - بەرهەمهاتووەکان باڵادەستن", "C - کارلێککردووەکان باڵادەستن", "D - (A و B) هەردووکیان ڕاستن"], correct: 2 },
+            { q: "٣٦. ئەگەر بەهای جێگیری هاوسەنگی کارلێکێکی گازی بگاتە 300، بەهای جێگیری هاوسەنگی کارلێکەکە دەبێتە چەند بە دوو ئەوەندەکردنی قەبارەی دەفەرەکە لە هەمان پلەی گەرمیدا؟", options: ["A - 300", "B - 600", "C - 900", "D - 150"], correct: 0 },
+            { q: "٣٧. لە گیراوەی تێردا خەستی تواوە:", options: ["A - هەمیشە زۆرە", "B - هەمیشە کەمە", "C - دەشێت زۆر یان کەم بێت بەپێی توانای توانەوەی تواوەکە", "D - دەستنیشان ناکرێت"], correct: 2 },
+            { q: "٣٨. خەستی ئایۆنەکانی فلۆرید بدۆزەرەوە لە گیراوەیەکی تێری CaF<sub>2</sub> دا، ئەگەر (K<sub>sp</sub> CaF<sub>2</sub> = 5.3 × 10<sup>-9</sup>):", options: ["A - 1.1 × 10<sup>-4</sup> M", "B - 1.325 × 10<sup>-6</sup> M", "C - 1.1 × 10<sup>-3</sup> M", "D - 2.2 × 10<sup>-3</sup> M"], correct: 3 },
+            { q: "٣٩. هەموو ئەمانە دەشێت ببنە ئەڵکین و ئەڵکانی ئەڵقەیی جگە لە:", options: ["A - C<sub>4</sub>H<sub>8</sub>", "B - C<sub>5</sub>H<sub>10</sub>", "C - C<sub>3</sub>H<sub>6</sub>", "D - C<sub>2</sub>H<sub>4</sub>"], correct: 3 },
+            { q: "٤٠. کام لەمانە ڕاستە؟", options: ["A - پلەی کوڵانی پێنتان زیاترە لە 2-مێسیڵ بیوتان", "B - جۆری دووڕەگبوونی کاربۆن لە C<sub>2</sub>H<sub>2</sub> دا بریتییە لە sp<sup>2</sup>", "C - گرافیت گەردیلەی ڕێکخراوی بەش شێوەی پەرەیییە", "D - شێوگی گەردی مێسیڵ بەنزین بریتییە لە C<sub>6</sub>H<sub>5</sub>"], correct: 0 },
+            { q: "٤١. هایدرۆکاربۆنێکە ئەڵقەیی ئەرۆماتی تێدایە:", options: ["A - گرافیت", "B - بەنزین", "C - هێکسانی ئەڵقەیی", "D - (A و B) هەردووکیان ڕاستن"], correct: 1 },
+            { q: "٤٢. ناوی ڕاستی ئەم ئاوێتەیە: (1-ئەسیڵ-3-مێسیڵ پرۆپان)، بەپێی سیستەمی IUPAC بریتییە لە:", options: ["A - هێکسان", "B - 2-مێسیڵ پێنتان", "C - 3-مێسیڵ پێنتان", "D - 2,3-دوو مێسیڵ بیوتان"], correct: 0 },
+            { q: "٤٣. کام جۆری نمووناندنە کە دەبێتە هاوشێوەی ئایزۆمەرەکان؟", options: ["A - شێوگی گەردی", "B - شێوە یا نموونەیەکی سێ دووری", "C - شێوگی پێکهاتن", "D - (B و C) هەردووکیان ڕاستن"], correct: 2 },
+            { q: "٤٤. کام لەم ئاوێتانە ئایزۆمەری ئەندازیاری (Geometric Isomer) هەیە؟", options: ["A - CH<sub>2</sub>Cl<sub>2</sub>", "B - C<sub>2</sub>H<sub>4</sub>Cl<sub>2</sub>", "C - C<sub>2</sub>H<sub>2</sub>Cl<sub>2</sub>", "D - هیچکام"], correct: 2 },
+            { q: "٤٥. کام لەم ئاوێتانەی خوارەوە مۆنۆمەری پۆلیمەری خەستبوونەوەیە؟", options: ["A - CH<sub>2</sub>=CH-CH<sub>3</sub>", "B - C<sub>2</sub>F<sub>4</sub>", "C - ترشی ئەمینی (یاخود گلوکۆز)", "D - C<sub>2</sub>H<sub>4</sub>"], correct: 2 },
+            { q: "٤٦. یەکێک لەم ئاوێتانە ئایزۆمەری C<sub>3</sub>H<sub>8</sub>O **نییە**:", options: ["A - 2-پرۆپانۆڵ", "B - 1-پرۆپانۆڵ", "C - ئەسیڵ مێسیڵ ئیسەر", "D - 2-پرۆپانۆن"], correct: 3 },
+            { q: "٤٧. کام لەم ئاوێتانە بەندی هایدرۆجینی پێکدێنێت لەگەڵ ئاودا؟", options: ["A - ئیسەرەکان", "B - بەنزین", "C - کحولەکان", "D - (A و C) هەردووکیان ڕاستن"], correct: 3 },
+            { q: "٤٨. ئەم کارلێکە: (CH<sub>2</sub>=CH-CH<sub>3</sub> + HCl → 2-کلۆرۆ پرۆپان)، پێی دەوترێت کارلێکی:", options: ["A - یەکگرتن", "B - خەستبوونەوە", "C - جێگۆڕکێ", "D - لێ لادان"], correct: 0 },
+            { q: "٤٩. بەکاردێت بۆ پاراستنی نموونەکان لە تاقیکردنەوەکانی زیندەزانیدا:", options: ["A - میسانۆڵ", "B - ترشی سرکە", "C - میسانال", "D - مێسیڵ ئەمین"], correct: 2 },
+            { q: "٥٠. شێوگی گەتی ئەستەرەکان بریتییە لە:", options: ["A - R-CO-R", "B - R-COO-R", "C - R-COOH", "D - R-O-R"], correct: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionCounterEl = document.getElementById('question-counter');
+        const liveScoreEl = document.getElementById('live-score');
+        const progressBarEl = document.getElementById('progress');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const nextButtonEl = document.getElementById('next-button');
+        const gameScreenEl = document.getElementById('quiz-game');
+        const resultsScreenEl = document.getElementById('quiz-results');
+        const resultScoreEl = document.getElementById('result-score');
+        const resultPercentageEl = document.getElementById('result-percentage');
+
+        function loadQuestion() {
+            resetState();
+            let currentQuestion = quizData[currentQuestionIndex];
+            
+            questionCounterEl.innerHTML = `پرسیاری ${currentQuestionIndex + 1} لە ${quizData.length}`;
+            questionTextEl.innerHTML = currentQuestion.q;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarEl.style.width = `${progressPercent}%`;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectOption(index, button));
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            feedbackEl.innerHTML = '';
+            nextButtonEl.style.display = 'none';
+            optionsContainerEl.innerHTML = '';
+        }
+
+        function selectOption(selectedIndex, selectedButton) {
+            const correctAnswerIndex = quizData[currentQuestionIndex].correct;
+            const allButtons = optionsContainerEl.querySelectorAll('.option-btn');
+
+            if (selectedIndex === correctAnswerIndex) {
+                selectedButton.classList.add('correct');
+                feedbackEl.innerHTML = "✨ وەڵامەکەت ڕاستە! بژیت.";
+                feedbackEl.style.color = "var(--success-color)";
+                score++;
+                liveScoreEl.innerText = score;
+            } else {
+                selectedButton.classList.add('incorrect');
+                allButtons[correctAnswerIndex].classList.add('correct');
+                feedbackEl.innerHTML = "❌ وەڵامەکەت هەڵەیە!";
+                feedbackEl.style.color = "var(--error-color)";
+            }
+
+            allButtons.forEach(button => button.disabled = true);
+            nextButtonEl.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            gameScreenEl.style.display = 'none';
+            resultsScreenEl.style.display = 'block';
+            resultScoreEl.innerText = `${score} / ${quizData.length}`;
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            resultPercentageEl.innerText = `ڕێژەی ڕاستی: ${percentage}%`;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            liveScoreEl.innerText = '0';
+            resultsScreenEl.style.display = 'none';
+            gameScreenEl.style.display = 'block';
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
